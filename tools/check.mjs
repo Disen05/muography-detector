@@ -1,5 +1,5 @@
 /* Tests of sim.js against formulas that don't come from it. Run: node tools/check.mjs */
-import * as S from '../js/sim.js';
+import * as S from '../js/sim.js'; import * as F from '../js/flux.js';
 const r = S.rng(7), base = { type: 'plate', layers: 2, gap: 20, n: 1, w: 20, tilt: 0, thr: 8, chi: 3.2 }; let bad = 0;
 const row = (name, got, err, want) => { const z = (got - want) / err; if (Math.abs(z) > 4) bad++; console.log(name.padEnd(58), got.toPrecision(5).padStart(9), '±', err.toPrecision(2).padEnd(8), 'expected', want.toPrecision(5).padStart(9), ' ', z.toFixed(1) + 'σ'); };
 { // 1. flux through one level plate
@@ -13,11 +13,18 @@ const row = (name, got, err, want) => { const z = (got - want) / err; if (Math.a
 { let s = 0, s2 = 0, N = 4e5, c = 0; for (let i = 0; i < N; i++) { const x = -S.skyDir(r)[2]; s += x; s2 += x * x; } row('Mean cosθ from the sky (3/4 for cos²θ)', s / N, Math.sqrt((s2 / N - (s / N) ** 2) / N), .75);
   let m = 0; for (let i = 0; i < N; i++) if (S.muonE(r) > 4280) m++; row('Muons above 4.28 GeV (1/4 for this spectrum)', m / N, Math.sqrt(m) / N, .25);
   let e = 0; for (let i = 0; i < N; i++) if (S.electronE(r) > 100) e++; row('Electrons above 100 MeV / above 10 MeV (PDG 6/30)', e / N, Math.sqrt(e) / N, .2); }
+{ // 3. lead: muons lose 12.74 MeV per cm, so the share stopped has a closed form for straight-down muons
+  const d = S.build({ ...base, w: 20, gap: 40, lead: 20 }), N = 3e5; let st = 0; for (let i = 0; i < N; i++) if (S.after(S.muonE(r), 'mu', S.MAT.lead, 20) <= 0) st++; const D = 12.74 * 20, want = 1 - (4280 / (4280 + D)) ** 2; row('Muons stopped by 20 cm of lead', st / N, Math.sqrt(st) / N, want);
+  let e = 0; for (let i = 0; i < N; i++) if (S.after(S.electronE(r), 'el', S.MAT.lead, 1) > 0) e++; const Ec = 12.74 * .5612, E = Ec * (Math.exp(1 / .5612) - 1); row('Electrons through 1 cm of lead', e / N, Math.sqrt(e) / N, (E / 10) ** -(Math.log(5) / Math.log(10)));
+  let t = 0, n = 0; const w = S.build({ ...base, w: 20, gap: 20, tank: 120 }), q = S.rng(4); while (n < 1500) { const v = S.throwOne(w, 'mu', q); if (v && !(v.bad & 5) && v.zen < 6 && v.tracks[0].E > 2000) { t += v.tank; n++; } } row('Vertical muon in 120 cm of water (MuTe: about 240 MeV)', t / n, 240 * S.TANKRES / Math.sqrt(n) + 1.2, 1.981 * 120 * 1.002); }
+{ const v = F.above(Math.hypot(1, .10566) - .10566, 1) * 1e4; console.log('Guan flux, straight down above 1 GeV/c per m² s sr:', v.toFixed(1), '(PDG about 70)'); let f = 0; for (let i = 0; i < 400; i++) { const c = (i + .5) / 400; f += F.above(.05, c) * c * 2 * Math.PI / 400; } console.log('Guan flux on a level surface per cm² per minute:', (f * 60).toFixed(2), '(PDG about 1)');
+  for (const E of [3, 30, 300]) row(`Range table there and back, ${E} GeV`, F.needed(F.range(E)), 1e-6 * E, E); }
 console.log('Scattering of a 4 GeV muon in 1 cm plastic:', (S.theta0(4000, 1 / 42.5) * 57.3).toFixed(3) + '°, 20 MeV electron:', (S.theta0(20, 1 / 42.5) * 57.3).toFixed(1) + '°');
 /* what each default set-up should show */
 const run = (cfg, hours, only) => { const d = S.build({ ...base, ...cfg }), R = S.rates(d), out = { ev: [], cut: {} }, q = S.rng(3); for (const k of ['mu', 'el', 'sh']) { if (only && k !== only) continue; const n = q.pois(R[k] * hours * 3600); for (let i = 0; i < n; i++) { const e = S.throwOne(d, k, q); if (e) out.ev.push([k, e.bad, e.x, e.dx, e.zen]); } } return { d, R, ...out }; };
 const tab = (o, name) => { console.log('\n' + name, 'rates/s', Object.fromEntries(Object.entries(o.R).map(([k, v]) => [k, +v.toPrecision(3)]))); let left = o.ev; const c = (l, k) => l.filter(e => e[0] === k).length; console.log('  fired'.padEnd(12), left.length, 'mu', c(left, 'mu'), 'el', c(left, 'el'), 'sh', c(left, 'sh')); for (const k of S.cutsFor(o.d)) { left = left.filter(e => !(e[1] & k.bit)); console.log('  ' + k.k.padEnd(10), left.length, 'mu', c(left, 'mu'), 'el', c(left, 'el'), 'sh', c(left, 'sh')); } return left; };
 const hist = (l, i, lo, hi) => { const h = []; for (let k = lo; k <= hi; k++) h.push(l.filter(e => e[i] === k).length); return h.join(' '); };
 for (const L of [2, 3, 4]) { const o = run({ type: 'xy', n: 5, w: 4, layers: L, gap: 20 / (L - 1) }, 2), l = tab(o, `x-y strips, ${L} layers, 20 cm in total, 2 h`); console.log('  position', hist(l, 2, 0, 4), '| angle', hist(l, 3, -4, 4)); if (L === 2) console.log('  top layer alone', hist(o.ev.filter(e => !(e[1] & 3)), 2, 0, 4)); }
+for (const [lead, tank] of [[0, 0], [5, 0], [10, 0], [16, 0], [0, 60], [0, 120], [10, 60]]) tab(run({ type: 'xy', n: 5, w: 4, gap: 20, lead, tank }, 1), `x-y, 2 layers, lead ${lead} cm, water ${tank} cm, 1 h`);
 for (const t of [0, 30, 60, 90]) { const o = run({ type: 'gm', n: 1, w: 4, tilt: t }, 6), p = run({ type: 'plate', n: 1, w: 5, tilt: t }, 6); const z = o.ev.filter(e => !(e[1] & 4)); console.log(`tilt ${t}: GM per hour`, (z.length / 6).toFixed(1), ' plates per hour', (p.ev.filter(e => !(e[1] & 5)).length / 6).toFixed(1)); }
 console.log(bad ? `\n${bad} checks FAILED` : '\nAll checks passed'); process.exit(bad ? 1 : 0);

@@ -8,9 +8,11 @@ Live page: https://disen05.github.io/muography-detector/
 
 - Switch between two GM tubes, two scintillator plates and crossed x-y scintillator strips
 - Change the gap, number of layers, size, tilt, light threshold and timing precision
-- Follow one particle in nanoseconds
-- Click a histogram bar to see what is in it
+- Add a lead wall and a water tank, and see what each one removes
+- Click any track to follow that particle in nanoseconds
+- Click a histogram bar to see what is in it, or copy the data as CSV
 - Turn each selection cut on and off
+- Find an object hidden in a hill from its muon picture, with adjustable densities
 
 Everything is simulated. No real detector data is used. The end of the page lists which numbers come from published papers and which are placeholders.
 
@@ -20,6 +22,8 @@ Everything is simulated. No real detector data is used. The end of the page list
 - `js/sim.js`: the physics (muon rate, angles, geometry, light, cuts). The constants are at the top
 - `js/scene.js`: the 3D drawing
 - `js/app.js`: sliders, histograms and the cut list
+- `js/flux.js`: muons through rock (flux at every angle, range)
+- `js/hill.js`: the hidden object game
 - `tools/check.mjs`: tests the physics against known formulas
 
 ## Run it on your own computer
