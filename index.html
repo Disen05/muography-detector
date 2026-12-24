@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muography detector</title>
+<meta name="claude:search" content="Interactive introduction to muography. A 3D simulation of cosmic ray muons crossing a small detector lying flat under open sky. Switch between two GM tubes, two scintillator plates and crossed x-y scintillator strips, move sliders for gap, layers, size, tilt and timing, follow one muon in nanoseconds, click histogram bars and see what each selection cut removes. Dark full-screen 3D view with a mountain picture below.">
+<meta name="description" content="Watch simulated muons cross GM tubes, scintillator plates and x-y strips, and see how the histogram and the cuts work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#fbf4ea;--dim:#c9bfb6;--mu:#ffe45c;--blue:#2f55d4;--ok:#7be0b4;--bad:#ff8d7d;--glass:#0d0b0ee0;--edge:#ffffff26;--head:"Saira Extra Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#08080b;color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1}h2{font-size:clamp(42px,6vw,80px);font-weight:800;max-width:18ch;text-wrap:balance}h3{font-size:26px;font-weight:700}
+p{margin:0 0 12px;max-width:66ch}a{color:var(--mu)}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:#ffffff14;border:1px solid var(--edge);border-radius:99px;min-height:44px;padding:6px 16px;cursor:pointer}select{background:#1a171c}
+button:hover{background:#ffffff2b}button[aria-pressed=true]{background:var(--ink);color:#17100f}button.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}button.go:hover{background:#4169ec}
+:focus-visible{outline:3px solid var(--mu);outline-offset:2px}input[type=range]{width:100%;accent-color:var(--mu);min-height:24px;margin:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}.dim{color:var(--dim)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:100svh;min-height:700px;overflow:hidden;isolation:isolate}
+#view{position:absolute;inset:0}#view canvas{display:block;width:100%!important;height:100%!important;touch-action:pan-y}
+.box{background:var(--glass);border:1px solid var(--edge);border-radius:16px;backdrop-filter:blur(14px);padding:14px 16px}
+.top{position:absolute;left:28px;top:18px;pointer-events:none;text-shadow:0 0 14px #08080b}.top h1{font-size:22px;font-weight:700}.top .big{font:800 clamp(60px,7vw,100px)/.86 var(--head);margin:8px 0 4px}.top div{line-height:1.3}
+.setup{position:absolute;left:20px;top:204px;width:304px;max-height:calc(100% - 340px);overflow-y:auto}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;padding:4px 8px;min-height:40px;white-space:nowrap}
+.setup label{display:block;font-size:15px;color:var(--dim);margin-top:4px;line-height:1.2}.setup label b{float:right;color:var(--ink);font-weight:600}
+.plot{position:absolute;right:20px;top:18px;width:432px;max-height:calc(100% - 160px);overflow-y:auto}.plot h3{margin:12px 0 2px}.plot p{font-size:15px;line-height:1.38;margin:4px 0 0}
+#hist{display:block;width:100%;height:236px;margin-top:6px;cursor:pointer;border-radius:8px}
+.info{border-top:1px solid var(--edge);margin-top:10px;padding-top:10px;min-height:132px}.info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:6px 0 0;font-size:15px;line-height:1.35}.info dt{color:var(--dim)}.info dd{margin:0}
+.steps{list-style:none;margin:8px 0;padding:0}.steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;padding:7px 0;font-size:15px;line-height:1.35;border-top:1px solid #ffffff17}.steps i{font-style:normal;font-weight:700}.steps span{display:block;color:var(--dim)}.steps .pass i{color:var(--ok)}.steps .fail i,.steps .fail span{color:var(--bad)}.steps .skip{opacity:.4}
+.verdict{font:700 24px/1.1 var(--head);color:var(--ok)}.verdict.no{color:var(--bad)}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:44px 28px 16px;background:linear-gradient(#08080b00,#08080bee 48%);pointer-events:none}.foot>*{pointer-events:auto}
+#cap{font-size:18px;line-height:1.35;min-height:49px;margin:0 0 10px;max-width:100ch;display:flex;align-items:end;text-shadow:0 0 8px #000}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar input{flex:1 1 160px;width:auto}#clock{font:700 26px/1 var(--head);min-width:92px}.gap{flex:1}
+/* side panels pull in and out. The tab stays at the edge */
+.setup,.plot{transition:transform .3s,visibility .3s}.pull{position:absolute;z-index:3;min-height:56px;padding:0 9px;background:var(--glass);font-weight:600;transition:left .3s,right .3s}#pullL{left:323px;top:216px;border-radius:0 12px 12px 0;border-left:0}#pullR{right:451px;top:34px;border-radius:12px 0 0 12px;border-right:0}
+.noL .setup{transform:translateX(-340px);visibility:hidden}.noR .plot{transform:translateX(470px);visibility:hidden}.noL #pullL{left:0;padding:0 16px 0 12px}.noR #pullR{right:0;padding:0 12px 0 16px}
+@media(max-width:1020px){.pull{display:none}.noL .setup,.noR .plot{transform:none;visibility:visible}#stage{height:auto;min-height:0;display:flex;flex-direction:column}#view{position:relative;inset:auto;height:max(46svh,330px)}.top{left:16px;top:12px}.top .big{font-size:56px}.setup,.plot{position:static;width:auto;max-height:none;margin:12px 12px 0}.setup{order:4}.plot{order:3}.foot{position:static;order:2;padding:10px 14px 4px;background:none}#cap{font-size:16px;min-height:66px;align-items:start}.gap{display:none}}
+</style>
+<main>
+<div id="stage">
+  <div id="view" role="img" aria-label="3D view of the detector with muons crossing it"></div>
+  <div class="top"><h1>Muography detector</h1><div class="big num" id="count">0</div><div id="clab">particles counted</div><div id="rate" class="num" style="font-weight:600;color:var(--mu)"></div><div class="dim num" id="csub">Simulated</div></div>
+  <div class="box setup" id="setup"><div class="seg" id="type"><button data-t="gm">GM tubes</button><button data-t="plate">Plates</button><button data-t="xy">x-y strips</button></div><div id="sliders"></div></div>
+  <div class="box plot" id="plot">
+    <div id="pRun"><div class="seg" id="tabs"></div><h3 id="ph"></h3><p class="dim" id="ps"></p><canvas id="hist" tabindex="0" role="application" aria-label="Histogram. Use the left and right arrow keys to choose a bar"></canvas><div class="seg" id="scanrow"><button id="scan">Scan 0° to 90°, 2 h each</button></div><div class="info num" id="info" role="status"></div></div>
+    <div id="pOne" hidden><h3>This particle</h3><p class="dim" id="oneWho"></p><ol class="steps num" id="steps"></ol><div class="verdict" id="verdict"></div><p class="dim num" id="timing" style="margin-top:10px" hidden></p></div>
+  </div>
+  <button class="pull" id="pullL" aria-controls="setup"></button><button class="pull" id="pullR" aria-controls="plot"></button>
+  <div class="foot"><div id="cap" role="status"></div><div class="bar"><button class="go" id="run">Run</button><select id="speed" aria-label="Speed of the run"><option value="1" selected>Real speed</option><option value="60">60× faster</option><option value="600">600× faster</option><option value="3600">3600× faster</option></select><button id="clear">Clear</button><button id="solo">Follow one particle</button><button id="replay" hidden>Pause</button><button id="next" hidden>Next one</button><span id="clock" class="num" hidden></span><input type="range" id="tl" min="0" max="1" step="0.001" value="0" aria-label="Time in nanoseconds" hidden><span class="gap"></span><span class="seg" id="views"><button data-v="0">Overview</button><button data-v="1">Top</button><button data-v="2">Side</button></span></div></div>
+</div>
+
+<style>
+.band{padding:clamp(70px,11vh,120px) clamp(16px,4vw,56px)}.in{max-width:1240px;margin:0 auto}.lead{font-size:clamp(18px,1.5vw,21px);margin:16px 0 0}
+#cutband{background:#0c1a4a}#srcband{background:#2a1d0c}#bigband{background:#101318}
+.cut{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:8px 36px;padding:20px 0;border-top:1px solid #ffffff2b}.cut h3{font-size:30px}.cut label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.cut input{width:20px;height:20px;accent-color:var(--mu);margin:0;flex:none}.cut p{font-size:16px;margin:6px 0 0}
+.lane{height:44px;background:#ffffff12;border-radius:8px;overflow:hidden}.lane i{display:block;height:100%;background:var(--mu);border-radius:8px;min-width:3px;transition:width .3s}.cut.off .lane i{background:#ffffff55}.left{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}.left b{font:700 26px/1.1 var(--head)}
+.truth{display:flex;gap:10px 44px;flex-wrap:wrap;margin:18px 0 14px}.truth div{line-height:1.2}.truth b{display:block;font:800 60px/.95 var(--head)}
+@media(max-width:800px){.cut{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+#intro{background:#101a2e}#hill{display:block;width:100%;height:auto;margin-top:30px}.say3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:26px}.say3 h3{margin-bottom:6px}.say3 p{font-size:16px}@media(max-width:800px){.say3{grid-template-columns:minmax(0,1fr);gap:14px}#hill{width:calc(100% + 32px);margin-left:-16px}}
+</style>
+<section class="band" id="intro"><div class="in">
+  <h2>Muography: an <span style="white-space:nowrap">X-ray</span> for mountains</h2>
+  <p class="lead">Cosmic rays hit the air about 15 km up and make muons. They rain down day and night, and they pass through far more rock than X-rays can. Count how many get through something big and you learn how much material is inside.</p>
+  <svg id="hill" viewBox="0 0 1240 430" role="img" aria-label="Muons reach a small detector beside a mountain. Those from open sky all arrive. Most of those crossing solid rock stop inside it. More get through where the mountain is hollow.">
+  <polygon points="110,400 250,290 330,250 430,150 560,70 640,120 720,205 830,270 990,400" fill="#5b4636"/><polygon points="560,70 640,120 720,205 830,270 990,400 700,400 610,230" fill="#473528"/>
+  <ellipse cx="590" cy="201" rx="74" ry="34" fill="#0b0a10"/><rect y="400" width="1240" height="30" fill="#2b2430"/>
+  <line x1="741" y1="-8" x2="1060" y2="372" stroke="#ffe45c" stroke-width="3.2" stroke-linecap="round" opacity="1"/>
+  <line x1="681" y1="-7" x2="1060" y2="372" stroke="#ffe45c" stroke-width="3.2" stroke-linecap="round" opacity="1"/>
+  <line x1="617" y1="-6" x2="1060" y2="372" stroke="#ffe45c" stroke-width="3.2" stroke-linecap="round" opacity="1"/>
+  <line x1="549" y1="-6" x2="1060" y2="372" stroke="#ffe45c" stroke-width="3.2" stroke-linecap="round" opacity="1"/>
+  <line x1="294" y1="-10" x2="649" y2="167" stroke="#ff8d7d" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="649" cy="167" r="6" fill="#ff8d7d"/>
+  <line x1="202" y1="-10" x2="603" y2="169" stroke="#ff8d7d" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="603" cy="169" r="6" fill="#ff8d7d"/>
+  <line x1="80" y1="-10" x2="1060" y2="372" stroke="#ffe45c" stroke-width="3.2" stroke-linecap="round" opacity="1"/>
+  <line x1="-1" y1="-10" x2="1060" y2="372" stroke="#ffe45c" stroke-width="3.2" stroke-linecap="round" opacity="1"/>
+  <line x1="-40" y1="10" x2="1060" y2="372" stroke="#ffe45c" stroke-width="3.2" stroke-linecap="round" opacity="1"/>
+  <line x1="-40" y1="77" x2="594" y2="247" stroke="#ff8d7d" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="594" cy="247" r="6" fill="#ff8d7d"/>
+  <line x1="-40" y1="126" x2="482" y2="243" stroke="#ff8d7d" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="482" cy="243" r="6" fill="#ff8d7d"/>
+  <line x1="-40" y1="168" x2="508" y2="270" stroke="#ff8d7d" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="508" cy="270" r="6" fill="#ff8d7d"/>
+  <g transform="translate(1060 366) rotate(-62)"><rect x="-44" y="-26" width="88" height="11" rx="2" fill="#93a9ee"/><rect x="-44" y="15" width="88" height="11" rx="2" fill="#93a9ee"/></g>
+  <circle cx="905" cy="90" r="25" fill="#fbf4ea"/><text x="905" y="103" text-anchor="middle" font-size="38" font-weight="700" fill="#17100f" font-family="Barlow,sans-serif">1</text>
+  <circle cx="455" cy="335" r="25" fill="#fbf4ea"/><text x="455" y="348" text-anchor="middle" font-size="38" font-weight="700" fill="#17100f" font-family="Barlow,sans-serif">2</text>
+  <circle cx="590" cy="201" r="25" fill="#fbf4ea"/><text x="590" y="214" text-anchor="middle" font-size="38" font-weight="700" fill="#17100f" font-family="Barlow,sans-serif">3</text></svg>
+  <div class="say3"><div><h3>1. Open sky</h3><p>Nothing in the way, so they all arrive. This count is your reference.</p></div><div><h3>2. Solid rock</h3><p>Many run out of energy and stop inside. The detector counts fewer from this direction.</p></div><div><h3>3. A hollow</h3><p>Less rock on the way, so more get through. That extra count gives the hidden space away.</p></div></div>
+  <p style="margin-top:22px;font-size:18px">It works on real things. In 2017 muons showed a hidden space at least 30 m long inside <a href="https://doi.org/10.1038/nature24647">Khufu’s Pyramid</a>, and <a href="https://doi.org/10.1063/5.0275078">Mount Vesuvius</a> is being studied the same way. The page you’re on covers the detector itself, lying flat under open sky. That is step 1.</p>
+</div></section>
+
+<section class="band" id="cutband"><div class="in">
+  <h2>What the cuts remove</h2>
+  <p class="lead" id="cutlead"></p>
+  <div id="cuts" style="margin-top:28px"></div>
+  <h3 style="font-size:34px;margin-top:34px">What is really in the sample now</h3>
+  <div class="truth num" id="truth"></div><p id="truthsay"></p>
+</div></section>
+
+<style>
+.far{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:24px}.far h3{margin-bottom:8px}.far p{font-size:16px}@media(max-width:800px){.far{grid-template-columns:minmax(0,1fr);gap:18px}}
+</style>
+<section class="band" id="bigband"><div class="in">
+  <h2>What volcano telescopes add</h2>
+  <p class="lead">A small tabletop detector can’t do these.</p>
+  <div class="far"><div><h3>Direction of flight</h3><p>Time of flight tells a muon coming through the mountain from one going the other way. MuTe has panels 2.5 m apart, so a muon takes at least 8.3 ns. Over 20 cm it takes 0.7 ns.</p></div><div><h3>Low momentum</h3><p>Slow muons scatter in rock and blur the picture. MURAVES puts 60 cm of lead before its last layer. MuTe aims to drop muons below 1 GeV/c, using time of flight.</p></div><div><h3>Energy left behind</h3><p>MuTe has a water tank behind the strips. It takes 180 to 400 MeV as a single muon, less as electrons or gamma rays, more as several particles together.</p></div></div>
+</div></section>
+
+<style>
+.src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;margin-top:26px}.src ul{padding-left:18px;margin:10px 0 0}.src li{margin-bottom:10px;font-size:16px;line-height:1.45}@media(max-width:800px){.src{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="srcband"><div class="in">
+  <h2>Where the numbers come from</h2>
+  <p class="lead">Every muon here is simulated. The simulation is told that muons follow cos²θ, so seeing cos²θ come out is no test of nature. Only your real detector can do that.</p>
+  <div class="src"><div><h3>From published work</h3><ul>
+    <li>About 1 muon per cm² per minute on a level surface, mean energy about 4 GeV, cos²θ, and the number of electrons above 10 MeV: <a href="https://pdg.lbl.gov/2021/reviews/rpp2021-rev-cosmic-rays.pdf">Particle Data Group, Cosmic rays</a>. PDG notes that newer measurements of the rate above 1 GeV/c are 10 to 15% lower.</li>
+    <li>Shape of the muon energy spectrum: <a href="https://arxiv.org/abs/1606.06907">Shukla and Sankrith, arXiv:1606.06907</a>.</li>
+    <li>4 cm strips, 16 photo-electrons per muon with the threshold at 8, one x and one y strip per panel, time of flight: <a href="https://arxiv.org/abs/2004.09364">MuTe, JINST 15 (2020) P09006</a>. Energy ranges: <a href="https://arxiv.org/abs/2102.11483">MuTe background study</a>.</li>
+    <li>40 ns window and straight tracks through seven layers: <a href="https://doi.org/10.2183/pjab.91.501">Kusagaya and Tanaka, Proc. Japan Acad. B 91 (2015) 501</a>.</li>
+    <li>χ² cut at 3.2 (tuned for their detector, borrowed here as a starting value) and the lead wall: <a href="https://doi.org/10.1063/5.0275078">MURAVES, J. Appl. Phys. 138 (2025) 064906</a>.</li>
+    <li>Dropping events with extra or wide clusters: <a href="https://arxiv.org/abs/1509.09038">Aberdeen Tunnel experiment, arXiv:1509.09038</a>.</li>
+    <li>Two GM tubes as a telescope, and chance overlaps 2τN₁N₂ with τ = 150 µs: <a href="https://arxiv.org/abs/physics/0701015">Blanco et al., arXiv:physics/0701015</a>.</li>
+    <li>Light moves along a bar at 15.5 cm/ns, read at both ends: <a href="https://arxiv.org/abs/1709.08972">arXiv:1709.08972</a>, which reached 0.08 ns. The starting 0.5 ns is from a <a href="https://lss.fnal.gov/archive/test-tm/2000/fermilab-tm-2614-ppd.pdf">Fermilab prototype</a>. Scattering uses the Highland formula from PDG.</li></ul></div>
+  <div><h3>Invented or simplified</h3><ul>
+    <li>Sensor noise: 100 kHz above half a photo-electron and ten times less for each extra one. Measure yours and replace it.</li>
+    <li>Natural radioactivity: 0.5 hits per cm² per second in plastic before the threshold. For GM tubes it is set equal to the muon rate.</li>
+    <li>Showers: 1 for every 100 muons, two or more particles spread over about 12 cm.</li>
+    <li>Electrons follow the same cos²θ as muons. Real ones fall off faster with angle.</li>
+    <li>Each strip is 1 cm thick. GM tubes never miss and have no dead time. No light is lost along a strip.</li>
+    <li>The flash is drawn far brighter and slower than the real one, which is too faint to see. In a run it is slowed down hundreds of millions of times. A GM tube gives no visible light. It takes microseconds to respond.</li>
+    <li>The cuts come from the papers above. A real detector needs its own values.</li>
+    <li>The starting set-ups (two layers, 20 cm apart) are examples. They aren’t measurements of a real detector. Every strip is assumed to have a sensor at both ends.</li></ul>
+    <h3 style="margin-top:28px">Checked</h3><p style="margin-top:8px">The rate through a flat plate comes out at 1.000 ± 0.002 per cm² per minute. Two square plates agree with the exact geometry formula at three sizes, within 2σ.</p></div></div>
+</div></section>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
