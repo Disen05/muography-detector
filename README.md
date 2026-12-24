@@ -8,7 +8,7 @@ Live page: https://disen05.github.io/muography-detector/
 
 - Switch between two GM tubes, two scintillator plates and crossed x-y scintillator strips
 - Change the gap, number of layers, size, tilt, light threshold and timing precision
-- Add a lead wall and a water tank, and see what each one removes
+- Add a lead wall and a water tank, and see what each one removes. The tank shows Cherenkov light and an energy histogram
 - Click any track to follow that particle in nanoseconds
 - Click a histogram bar to see what is in it, or copy the data as CSV
 - Turn each selection cut on and off

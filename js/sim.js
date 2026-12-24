@@ -7,7 +7,7 @@ export const PHYS = {
   DEDX: 2,               // MeV lost per cm of plastic
   X0: 42.5,              // cm, radiation length of plastic scintillator
   PE: 8,                 // light seen by each end per MeV, so a muon through 1 cm gives 16 photo-electrons (the MuTe value)
-  VMU: 29.98, VLIGHT: 15.5, // cm per ns: the muon, and light bouncing along a bar (measured 15.5)
+  VMU: 29.98, NWATER: 1.33, VLIGHT: 15.5, // cm per ns: the muon, and light bouncing along a bar (measured 15.5)
   THICK: 1, LEN: 20,     // cm, strip thickness, and length of a tube or plate
   WIN: { gm: 150e-6, plate: 40e-9, xy: 40e-9 }, // coincidence window in s
   SHOWER: 0.01,          // INVENTED: showers per muon
@@ -75,20 +75,20 @@ const toDet = (v, c, s) => [v[0] * c - v[2] * s, v[1], v[0] * s + v[2] * c];
 
 /* follow one particle through every plane, with energy loss and scattering */
 function track(det, p, d, kind, E, r, ev) {
-  const down = d[2] <= 0, P = det.stack, ext = 2 * det.R + 1.3 * det.tank, m = kind === 'mu' ? 105.66 : 0.511, path = [p.map((x, i) => x - d[i] * 2 * det.R)]; let hit = false;
+  const down = d[2] <= 0, P = det.stack, ext = 2 * det.R + 1.3 * det.tank, m = kind === 'mu' ? 105.66 : 0.511, path = [p.map((x, i) => x - d[i] * 2 * det.R)]; let hit = false, wet = null; // wet: where it entered and left the water
   const kick = (th, q) => { const a = r.gauss() * th, b = r.gauss() * th, u = Math.abs(d[2]) < 0.9 ? [-d[1], d[0], 0] : [0, -d[2], d[1]], un = Math.hypot(...u), U = u.map(x => x / un), V = [d[1] * U[2] - d[2] * U[1], d[2] * U[0] - d[0] * U[2], d[0] * U[1] - d[1] * U[0]]; d = d.map((x, i) => x + a * U[i] + b * V[i]); const dn = Math.hypot(...d); d = d.map(x => x / dn); p = q; };
   for (let k = 0; k < P.length; k++) {
     const e = P[down ? k : P.length - 1 - k];
-    if (e.slab) { const q = through(e, p, d); if (!q) continue; const M = MAT[e.slab], x = q[1] - q[0], left = after(E, kind, M, x), at = t => p.map((v, i) => v + d[i] * t); if (e.slab === 'water') ev.tank += E - Math.max(0, left);
-      if (left <= 0) { path.push(at(q[0] + Math.min(x, stopDepth(E, kind, M)))); if (e.slab === 'lead') ev.stop = true; return { path, stop: e.slab, hit }; } E = left; const c = at((q[0] + q[1]) / 2); path.push(c); kick(theta0(Math.sqrt(E * (E + 2 * m)), x / M.X0), c); continue; }
+    if (e.slab) { const q = through(e, p, d); if (!q) continue; const M = MAT[e.slab], x = q[1] - q[0], left = after(E, kind, M, x), at = t => p.map((v, i) => v + d[i] * t); if (e.slab === 'water') { ev.tank += E - Math.max(0, left); wet = { a: at(q[0]), b: at(q[0] + Math.min(x, stopDepth(E, kind, M))) }; }
+      if (left <= 0) { path.push(at(q[0] + Math.min(x, stopDepth(E, kind, M)))); if (e.slab === 'lead') ev.stop = true; return { path, stop: e.slab, hit, wet }; } E = left; const c = at((q[0] + q[1]) / 2); path.push(c); kick(theta0(Math.sqrt(E * (E + 2 * m)), x / M.X0), c); continue; }
     const j = e.j, pl = e.pl, c = cross(det, pl, p, d); if (!c.length) continue; let len = 0, mid = 0;
     for (const [i, l, t] of c) { len += l; mid += t * l; const at = [p[0] + d[0] * t, p[1] + d[1] * t, p[2] + d[2] * t];
       if (det.type === 'gm') ev.hits.push({ j, i, a: 99, b: 99, at, e: 0 });
       else { const e = PHYS.DEDX * l * Math.min(4, Math.max(0.6, 1 - 0.08 * Math.log(r.gauss() ** 2 + 1e-9))), q = PHYS.PE * e; ev.hits.push({ j, i, a: r.pois(q), b: r.pois(q), at, e }); } }
-    hit = true; mid /= len; const x = det.type === 'gm' ? 0.011 : len / PHYS.X0; E -= det.type === 'gm' ? 0.3 : PHYS.DEDX * len; const q = p.map((v, i) => v + d[i] * mid); path.push(q); if (E <= 0) return { path, stop: 'layer', hit };
+    hit = true; mid /= len; const x = det.type === 'gm' ? 0.011 : len / PHYS.X0; E -= det.type === 'gm' ? 0.3 : PHYS.DEDX * len; const q = p.map((v, i) => v + d[i] * mid); path.push(q); if (E <= 0) return { path, stop: 'layer', hit, wet };
     kick(theta0(Math.sqrt(E * (E + 2 * m)), x), q);
   }
-  path.push(p.map((x, i) => x + d[i] * ext)); return { path, stop: false, hit };
+  path.push(p.map((x, i) => x + d[i] * ext)); return { path, stop: false, hit, wet };
 }
 
 /* ---------- the cuts, in order. A cut only exists where the detector can apply it ---------- */
