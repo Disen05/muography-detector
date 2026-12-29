@@ -22,8 +22,10 @@ Live page: https://disen05.github.io/muography-detector/
 
 ## Real tunnel
 
-- Lay 30, 50 or 100 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
-- Compare a solid mountain with one that has holes you can move, with 0 to 3% systematic error
+- Lay 10 to 500 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
+- Add up to 12 holes and move them, or let the page hide some and try to find them
+- Plan a survey: how many spots, how far apart and how long, for the smallest hole you need to find
+- Real tunnel surveys done with muons, and how the method compares with radar, seismic and drilling
 
 The ground profile is approximate (about 20 m) and is not survey data. The holes are invented.
 
