@@ -1,10 +1,10 @@
 # Muography detector
 
-An interactive 3D introduction to muography. Simulated cosmic ray muons cross a small detector lying flat under open sky.
+An interactive introduction to muography in three panels: absorption, scattering and a real railway tunnel.
 
 Live page: https://disen05.github.io/muography-detector/
 
-## What you can do
+## Absorption
 
 - Switch between two GM tubes, two scintillator plates and crossed x-y scintillator strips
 - Change the gap, number of layers, size, tilt, light threshold and timing precision
@@ -13,6 +13,19 @@ Live page: https://disen05.github.io/muography-detector/
 - Click a histogram bar to see what is in it, or copy the data as CSV
 - Turn each selection cut on and off
 - Find an object hidden in a hill from its muon picture, with adjustable densities
+
+## Scattering
+
+- Hide iron ore, iron, lead, water or nothing in a block, with plates above and below at 1, 3 or 5 angles
+- Turn the muon energy measurement on or off, change the strip width, and watch the picture of the inside build up
+- Click a spot for its bending power, best matching material and density
+
+## Real tunnel
+
+- Lay 30, 50 or 100 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
+- Compare a solid mountain with one that has holes you can move, with 0 to 3% systematic error
+
+The ground profile is approximate (about 20 m) and is not survey data. The holes are invented.
 
 Everything is simulated. No real detector data is used. The end of the page lists which numbers come from published papers and which are placeholders.
 
@@ -24,6 +37,9 @@ Everything is simulated. No real detector data is used. The end of the page list
 - `js/app.js`: sliders, histograms and the cut list
 - `js/flux.js`: muons through rock (flux at every angle, range)
 - `js/hill.js`: the hidden object game
+- `js/panels.js`: switches between the panels
+- `js/mcs.js`, `js/scatter.js`: scattering physics and picture, and its panel
+- `js/tunnel-sim.js`, `js/tunnel.js`, `js/profile.js`: tunnel physics, its panel, and the ground heights
 - `tools/check.mjs`: tests the physics against known formulas
 
 ## Run it on your own computer
