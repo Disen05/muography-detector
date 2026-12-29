@@ -6,7 +6,7 @@ export function ground(x) { const i = Math.max(0, Math.min(GROUND.length - 1.001
 export function rail(x) { let i = 0; while (i < RAIL.length - 2 && x > RAIL[i + 1][0]) i++; const [a, b] = [RAIL[i], RAIL[i + 1]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
 /* table of ln(intensity) against ln(grammage) and cosθ */
 const NX = 90, NC = 24, X0 = Math.log(100), X1 = Math.log(2e6), TAB = new Float64Array(NX * NC); let ready = false;
-function table() { for (let i = 0; i < NX; i++) for (let j = 0; j < NC; j++) TAB[i * NC + j] = Math.log(F.above(F.AIRE + F.needed(Math.exp(X0 + (X1 - X0) * i / (NX - 1))), .02 + .98 * j / (NC - 1))); ready = true; }
+function table() { for (let i = 0; i < NX; i++) for (let j = 0; j < NC; j++) TAB[i * NC + j] = Math.log(F.through(Math.exp(X0 + (X1 - X0) * i / (NX - 1)), .02 + .98 * j / (NC - 1))); ready = true; }
 export function flux(X, c) { if (!ready) table(); const a = Math.max(0, Math.min(NX - 1.001, (Math.log(Math.max(X, 1)) - X0) / (X1 - X0) * (NX - 1))), b = Math.max(0, Math.min(NC - 1.001, (c - .02) / .98 * (NC - 1))), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, q = i * NC + j; return Math.exp((TAB[q] * (1 - u) + TAB[q + NC] * u) * (1 - v) + (TAB[q + 1] * (1 - u) + TAB[q + NC + 1] * u) * v); }
 /* the directions one set can see. Two flat square plates of side a, a gap g apart. Only half of the sky is needed, because everything is the same left and right of the tunnel */
 const NR = 26, NP = 10, RMAX = 3.2;
@@ -18,8 +18,10 @@ export function setAt(x, a, g) {
   return { x, z0, rays };
 }
 /* metres of a ray inside a ball. The ball sits on the tunnel axis: centre h.x along the tunnel, h.z above the rails */
-export function inside(ray, set, h) { const X = h.x - set.x, b = (ray.tx * X + h.z) * ray.c, q = X * X + h.z * h.z - b * b, r = h.d / 2; return q >= r * r ? 0 : 2 * Math.sqrt(r * r - q); }
+export function inside(ray, set, h) { const X = h.x - set.x, Z = h.z + rail(h.x) - set.z0, b = (ray.tx * X + Z) * ray.c, q = X * X + Z * Z - b * b, r = h.d / 2; return q >= r * r ? 0 : 2 * Math.sqrt(r * r - q); }
 export function rate(set, rho, holes = []) { let s = 0; for (const y of set.rays) { let X = y.L * rho; for (const h of holes) X -= inside(y, set, h) * (rho - h.fill); s += y.w * flux(X * 100, y.c); } return s; } // muons per day
+/* false hits. Gamma rays from the rock hit each plate g times a second. Two unrelated hits within the time window w (ns) look like one muon: 2·w·g² a second */
+export const fakes = (g, w) => 2 * w * 1e-9 * g * g * 86400;                       // a day
 /* half-width (as tanθ along the tunnel) that holds 80% of what the set counts */
 export function spread(set, rho) { const v = set.rays.map(y => [Math.abs(y.tx), y.w * flux(y.L * rho * 100, y.c)]).sort((a, b) => a[0] - b[0]), T = v.reduce((s, q) => s + q[1], 0); let s = 0; for (const [t, w] of v) { s += w; if (s > .8 * T) return t; } return RMAX; }
 /* rate at five densities, so any density in between (and the density behind a count) can be read off quickly */
