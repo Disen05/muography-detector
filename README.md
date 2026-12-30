@@ -19,6 +19,7 @@ Live page: https://disen05.github.io/muography-detector/
 - Hide iron ore, iron, lead, water or nothing in a block, with 1 to 5 stacks of plates above and below, 2 to 6 plates each
 - Turn the muon energy measurement on or off, change the strip width, and watch the picture of the inside build up
 - Click a spot for its bending power, best matching material and density
+- Compare the measured bend across the object with the prediction for a plain block, or compare the counts
 
 ## Real tunnel
 
