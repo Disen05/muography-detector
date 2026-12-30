@@ -22,7 +22,8 @@ Live page: https://disen05.github.io/muography-detector/
 
 ## Real tunnel
 
-- Lay 10 to 500 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
+- A 3D view of the mountain cut open along the tunnel. Place, drag and remove detector sets, look inside at one set at true size, or ride a muon down
+- Lay 1 to 500 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
 - Add up to 12 holes and move them, or let the page hide some and try to find them
 - Plan a survey: how many spots, how far apart and how long, for the smallest hole you need to find
 - Real tunnel surveys done with muons, and how the method compares with radar, seismic and drilling
@@ -41,6 +42,7 @@ Everything is simulated. No real detector data is used. The end of the page list
 - `js/hill.js`: the hidden object game
 - `js/panels.js`: switches between the panels
 - `js/mcs.js`, `js/scatter.js`: scattering physics and picture, and its panel
+- `js/tunnel3d.js`: the 3D view of the tunnel
 - `js/tunnel-sim.js`, `js/tunnel.js`, `js/profile.js`: tunnel physics, its panel, and the ground heights
 - `tools/check.mjs`: tests the physics against known formulas
 
