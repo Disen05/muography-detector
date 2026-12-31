@@ -29,12 +29,13 @@ Live page: https://disen05.github.io/muography-detector/
 - Lay 1 to 500 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
 - Add up to 12 holes as balls, boxes, cracks or your own drawing, or let the page hide some and try to find them
 - Counting starts at zero and runs to 2 years, at a speed you choose. The falling muons follow the same clock
-- Muons cross the real shape of the mountain on both sides of the tunnel
+- Muons cross the real shape of the mountain on both sides of the tunnel, and each kind of rock on the way with its own density
+- Jump to any rock type, fault, river or road along the tunnel
 - See the muon flux along the tunnel from the Gaisser formula and from Guan et al. (2015)
 - Plan a survey: how many spots, how far apart and how long, for the smallest hole you need to find
 - Real tunnel surveys done with muons, and how the method compares with radar, seismic and drilling
 
-The ground profile is approximate (about 20 m) and is not survey data. The land around it comes from NASA's SRTM heights, read through [Open Topo Data](https://www.opentopodata.org). The rock is taken as the same everywhere. The holes are invented.
+The ground profile is approximate (about 20 m) and is not survey data. The land around it comes from NASA's SRTM heights, read through [Open Topo Data](https://www.opentopodata.org). The rock types, faults and labels follow the tunnel's geological survey, rounded. The densities are typical values, not measured in the tunnel. The holes are invented.
 
 Everything is simulated. No real detector data is used. The end of the page lists which numbers come from published papers and which are placeholders.
 
@@ -52,7 +53,7 @@ Everything is simulated. No real detector data is used. The end of the page list
 - `js/tunnel-sim.js`, `js/tunnel.js`: tunnel physics and its panel
 - `js/gaisser.js`: muon flux along the tunnel
 - `js/profile.js`, `js/ground.js`, `js/land.js`, `js/side.js`: heights of the ground, the rails and the land around
-- `js/rock.js`, `js/areas.js`: kinds of rock and named stretches (one rock and no names for now)
+- `js/rock.js`, `js/areas.js`: kinds of rock with their densities, faults, and the labels along the tunnel
 - `tools/check.mjs`: tests the physics against known formulas
 
 ## Run it on your own computer
