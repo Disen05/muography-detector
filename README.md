@@ -1,6 +1,6 @@
 # Muography detector
 
-An interactive introduction to muography in three panels: absorption, scattering and a real railway tunnel.
+An interactive introduction to muography in three panels: absorption, scattering and the ECRL Genting Tunnel. This is not an official ECRL page.
 
 Live page: https://disen05.github.io/muography-detector/
 
@@ -23,7 +23,7 @@ Live page: https://disen05.github.io/muography-detector/
 - Click a spot for its bending power, best matching material and density
 - Compare the measured bend across the object with the prediction for a plain block, or compare the counts
 
-## Real tunnel
+## ECRL tunnel
 
 - A 3D view of the mountain cut open along the tunnel. Place, drag and remove detector sets, look inside at one set at true size, or ride a muon down
 - Lay 1 to 500 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
