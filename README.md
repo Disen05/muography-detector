@@ -16,7 +16,9 @@ Live page: https://disen05.github.io/muography-detector/
 
 ## Scattering
 
-- Hide iron ore, iron, lead, water or nothing in a block, with 1 to 5 stacks of plates above and below, 2 to 6 plates each
+- A lab bench with a rack, light guides and a table. Use angled stacks, a straight bench or four plain plates
+- Hide iron ore, iron, lead, water or nothing in a block of rock, concrete, water, acrylic or sand
+- Choose crossed strips, one-way strips or plates that only register a hit, and set the angle, tilt, size and gap
 - Turn the muon energy measurement on or off, change the strip width, and watch the picture of the inside build up
 - Click a spot for its bending power, best matching material and density
 - Compare the measured bend across the object with the prediction for a plain block, or compare the counts
@@ -25,11 +27,14 @@ Live page: https://disen05.github.io/muography-detector/
 
 - A 3D view of the mountain cut open along the tunnel. Place, drag and remove detector sets, look inside at one set at true size, or ride a muon down
 - Lay 1 to 500 sets along the Genting Tunnel, or squeeze them into 4 km or 1 km
-- Add up to 12 holes and move them, or let the page hide some and try to find them
+- Add up to 12 holes as balls, boxes, cracks or your own drawing, or let the page hide some and try to find them
+- Counting starts at zero and runs to 2 years, at a speed you choose. The falling muons follow the same clock
+- Muons cross the real shape of the mountain on both sides of the tunnel
+- See the muon flux along the tunnel from the Gaisser formula and from Guan et al. (2015)
 - Plan a survey: how many spots, how far apart and how long, for the smallest hole you need to find
 - Real tunnel surveys done with muons, and how the method compares with radar, seismic and drilling
 
-The ground profile is approximate (about 20 m) and is not survey data. The holes are invented.
+The ground profile is approximate (about 20 m) and is not survey data. The land around it comes from NASA's SRTM heights, read through [Open Topo Data](https://www.opentopodata.org). The rock is taken as the same everywhere. The holes are invented.
 
 Everything is simulated. No real detector data is used. The end of the page lists which numbers come from published papers and which are placeholders.
 
@@ -42,9 +47,12 @@ Everything is simulated. No real detector data is used. The end of the page list
 - `js/flux.js`: muons through rock (flux at every angle, range)
 - `js/hill.js`: the hidden object game
 - `js/panels.js`: switches between the panels
-- `js/mcs.js`, `js/scatter.js`: scattering physics and picture, and its panel
+- `js/mcs.js`, `js/bench.js`, `js/scatter.js`: scattering physics and picture, the lab bench, and its panel
 - `js/tunnel3d.js`: the 3D view of the tunnel
-- `js/tunnel-sim.js`, `js/tunnel.js`, `js/profile.js`: tunnel physics, its panel, and the ground heights
+- `js/tunnel-sim.js`, `js/tunnel.js`: tunnel physics and its panel
+- `js/gaisser.js`: muon flux along the tunnel
+- `js/profile.js`, `js/ground.js`, `js/land.js`, `js/side.js`: heights of the ground, the rails and the land around
+- `js/rock.js`, `js/areas.js`: kinds of rock and named stretches (one rock and no names for now)
 - `tools/check.mjs`: tests the physics against known formulas
 
 ## Run it on your own computer
